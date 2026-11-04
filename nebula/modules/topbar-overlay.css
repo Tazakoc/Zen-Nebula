@@ -21,45 +21,24 @@
       margin-top: 0 !important;
     }
 
-    /* The strip is transparent, so it shows the window behind it, as the
-       sidebar does. While it is out, the page's top is clipped away under it
-       rather than moved. Assumes the page starts at the wrapper's top, which
-       the no-gaps mod's zero margins guarantee. The sides and bottom extend
-       past the box so nothing else is clipped. */
-    .browserSidebarContainer:is(.deck-selected, [zen-split="true"]):not(
-        .zen-glance-overlay
-      )
-      .browserContainer {
-      clip-path: inset(0 -20px -20px);
-      transition: clip-path 160ms ease-out 100ms;
-
-      @media (prefers-reduced-motion: reduce) {
-        transition: none;
-      }
-    }
-
-    &:has(
-        #zen-appcontent-navbar-wrapper[should-hide="true"]:is(
-            [zen-has-hover="true"],
-            [has-popup-menu],
-            [zen-compact-mode-active]
-          )
-      )
-      .browserSidebarContainer:is(.deck-selected, [zen-split="true"]):not(
-        .zen-glance-overlay
-      )
-      .browserContainer {
-      clip-path: inset(var(--zen-toolbar-height, 34px) -20px -20px);
-      transition-delay: 0s;
-    }
-
+    /* The strip is one solid piece that slides over the stationary page, so
+       the bar and its buttons always move together. Clipping the page in
+       step with a transparent strip needed two animations, which drifted
+       apart. The colour is Zen's own window background (Nebula makes
+       --zen-main-browser-background transparent). */
     #zen-appcontent-navbar-wrapper[should-hide="true"] {
       position: absolute !important;
       inset: 0 0 auto !important;
       z-index: 5 !important;
       height: var(--zen-toolbar-height, 34px) !important;
       min-height: var(--zen-toolbar-height, 34px) !important;
-      background: transparent !important;
+      /* The bottom 1px stays transparent: it is the hover target left
+         on-screen while hidden (Zen opens the bar on mouseover). */
+      background: linear-gradient(
+        to top,
+        transparent 1px,
+        light-dark(rgb(235 235 235), rgb(11 10 11)) 1px
+      ) !important;
       opacity: 1 !important;
       overflow: clip !important;
       transform: translateY(calc(-100% + 1px));
