@@ -1,3 +1,14 @@
+/* How far the top bar is open, from 0 to the bar's height. It is the only
+   animated value: the strip's position and the page's clip are both derived
+   from it, so the buttons and the bar edge move in the same frame. Two
+   separate animations (a sliding strip and a clipped page) always drifted
+   apart. Registered so it can transition. */
+@property --nebula-topbar-reveal {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 0px;
+}
+
 /* In single-toolbar mode, reveal window controls without resizing the page.
    Keep normal layout for bookmarks, customization and fullscreen. */
 @media (-moz-pref("nebula-nogaps-mod")) and (-moz-pref("zen.view.hide-window-controls")) {
@@ -7,12 +18,49 @@
       [inDOMFullscreen="true"],
       [inFullscreen="true"]
     ) {
+    /* One height for the strip and the page's clip, resolved here: Zen
+       redefines --zen-toolbar-height inside the strip, so each side saw a
+       different value. */
+    --nebula-topbar-height: var(--zen-toolbar-height, 34px);
+
+    /* The page's clipped-away top shows Zen's main window background, which
+       is opaque. Give it the same glass as the sidebar (sidebar.css styles
+       .zen-toolbar-background the same way) so the bar is see-through like
+       the sidebar. With no-gaps, the bar is the only place it shows. */
+    #zen-browser-background::before,
+    #zen-browser-background::after {
+      background-color: light-dark(
+        rgb(255 255 255 / 40%),
+        rgb(0 0 0 / 40%)
+      ) !important;
+    }
+
+    /* Holds and animates the reveal for both the strip and the page, which
+       are both inside it. Closing waits 100ms so passing the pointer over the
+       edge doesn't flicker the bar. */
     #zen-appcontent-wrapper {
       position: relative;
+      --nebula-topbar-reveal: 0px;
+      transition: --nebula-topbar-reveal 160ms ease-out 100ms;
+
+      &:has(
+          > #zen-appcontent-navbar-wrapper[should-hide="true"]:is(
+              [zen-has-hover="true"],
+              [has-popup-menu],
+              [zen-compact-mode-active]
+            )
+        ) {
+        --nebula-topbar-reveal: var(--nebula-topbar-height);
+        transition-delay: 0s;
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        transition: none;
+      }
     }
 
     /* Zen also offsets the inner browser when window controls appear. The
-       overlaid strip needs no page compensation, including during transitions. */
+       overlaid strip needs no page compensation. */
     &:has(#zen-appcontent-navbar-wrapper[should-hide="true"])
       .browserSidebarContainer:is(.deck-selected, [zen-split="true"]):not(
         .zen-glance-overlay
@@ -21,47 +69,40 @@
       margin-top: 0 !important;
     }
 
-    /* The strip is one solid piece that slides over the stationary page, so
-       the bar and its buttons always move together. Clipping the page in
-       step with a transparent strip needed two animations, which drifted
-       apart. */
+    /* The page stays still; its top is clipped away under the open bar.
+       Assumes the page starts at the wrapper's top, which the no-gaps mod's
+       zero margins guarantee. The sides and bottom extend past the box so
+       nothing else is clipped. */
+    &:has(#zen-appcontent-navbar-wrapper[should-hide="true"])
+      .browserSidebarContainer:is(.deck-selected, [zen-split="true"]):not(
+        .zen-glance-overlay
+      )
+      .browserContainer {
+      clip-path: inset(var(--nebula-topbar-reveal) -20px -20px);
+    }
+
+    /* The transparent strip hangs above the window with its bottom 1px left
+       on-screen (Zen opens the bar on mouseover there), and slides down with
+       the page's clip edge. */
     #zen-appcontent-navbar-wrapper[should-hide="true"] {
       position: absolute !important;
-      inset: 0 0 auto !important;
+      inset: auto 0 auto !important;
       z-index: 5 !important;
-      height: var(--zen-toolbar-height, 34px) !important;
-      min-height: var(--zen-toolbar-height, 34px) !important;
-      /* Zen's own toolbar background (the workspace theme), fixed to the
-         window so gradients line up with the sidebar. The transparent
-         bottom border keeps the 1px hover target left on-screen while
-         hidden (Zen opens the bar on mouseover) free of paint. */
-      background: var(--zen-main-browser-background-toolbar) !important;
-      background-attachment: fixed !important;
-      background-clip: padding-box !important;
-      border-bottom: 1px solid transparent !important;
+      height: var(--nebula-topbar-height) !important;
+      min-height: var(--nebula-topbar-height) !important;
+      background: transparent !important;
       opacity: 1 !important;
       overflow: clip !important;
-      transform: translateY(calc(-100% + 1px));
-      transition: transform 160ms ease-out !important;
-      transition-delay: 100ms !important;
+      top: min(
+        calc(1px - var(--nebula-topbar-height) + var(--nebula-topbar-reveal)),
+        0px
+      ) !important;
+      transition: none !important;
 
-      &:is(
-        [zen-has-hover="true"],
-        [has-popup-menu],
-        [zen-compact-mode-active]
-      ) {
-        transform: translateY(0);
-        transition-delay: 0s !important;
-      }
-
-      /* Let the whole strip slide together rather than separately hiding its
-         controls on Zen's old height-transition timer. */
+      /* Keep the controls in place for the whole reveal rather than hiding
+         them separately on Zen's old height-transition timer. */
       .titlebar-buttonbox-container {
         max-height: 100% !important;
-        transition: none !important;
-      }
-
-      @media (prefers-reduced-motion: reduce) {
         transition: none !important;
       }
     }
