@@ -24,21 +24,21 @@
     /* The strip is one solid piece that slides over the stationary page, so
        the bar and its buttons always move together. Clipping the page in
        step with a transparent strip needed two animations, which drifted
-       apart. The colour is Zen's own window background (Nebula makes
-       --zen-main-browser-background transparent). */
+       apart. */
     #zen-appcontent-navbar-wrapper[should-hide="true"] {
       position: absolute !important;
       inset: 0 0 auto !important;
       z-index: 5 !important;
       height: var(--zen-toolbar-height, 34px) !important;
       min-height: var(--zen-toolbar-height, 34px) !important;
-      /* The bottom 1px stays transparent: it is the hover target left
-         on-screen while hidden (Zen opens the bar on mouseover). */
-      background: linear-gradient(
-        to top,
-        transparent 1px,
-        light-dark(rgb(235 235 235), rgb(11 10 11)) 1px
-      ) !important;
+      /* Zen's own toolbar background (the workspace theme), fixed to the
+         window so gradients line up with the sidebar. The transparent
+         bottom border keeps the 1px hover target left on-screen while
+         hidden (Zen opens the bar on mouseover) free of paint. */
+      background: var(--zen-main-browser-background-toolbar) !important;
+      background-attachment: fixed !important;
+      background-clip: padding-box !important;
+      border-bottom: 1px solid transparent !important;
       opacity: 1 !important;
       overflow: clip !important;
       transform: translateY(calc(-100% + 1px));
