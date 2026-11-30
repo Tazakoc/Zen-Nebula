@@ -219,7 +219,7 @@ html[zen-single-toolbar="true"] {
   }
 
   /* Button border radius */
-  #zen-sidebar-bottom-buttons
+  #zen-sidebar-foot-buttons
     .toolbarbutton-1
     > :is(
       .toolbarbutton-icon,

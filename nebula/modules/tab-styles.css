@@ -477,8 +477,8 @@ html[nebula-collapsed-toolbar] .tabbrowser-tab::before {
 }
 
 .tabbrowser-tab:has(.tab-close-button:hover, .tab-reset-button:hover)::before,
-#zen-essentials-container .tabbrowser-tab[selected]::before,
-#zen-essentials-container .tabbrowser-tab[selected]:active::before {
+.zen-essentials-container .tabbrowser-tab[selected]::before,
+.zen-essentials-container .tabbrowser-tab[selected]:active::before {
   opacity: 0 !important;
 }
 
@@ -486,7 +486,7 @@ html[nebula-collapsed-toolbar] .tabbrowser-tab::before {
   transform: scale(0.95);
 }
 
-#zen-essentials-container .tabbrowser-tab:active::before {
+.zen-essentials-container .tabbrowser-tab:active::before {
   transform: none !important;
 }
 

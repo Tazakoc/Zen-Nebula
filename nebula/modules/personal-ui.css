@@ -76,7 +76,7 @@
   filter: brightness(1.15) !important;
 }
 
-:root #zen-tabbox-wrapper .browserContainer > findbar .findbar-close {
+:root #zen-tabbox-wrapper .browserContainer > findbar .findbar-closebutton {
   margin-left: 4px !important;
 }
 
