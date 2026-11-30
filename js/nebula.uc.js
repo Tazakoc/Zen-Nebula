@@ -10,6 +10,11 @@
 (function () {
   "use strict";
 
+  // Little Zen (1.25) is a stripped browser.xhtml window with its own layout.
+  // Nebula's modules expect the full window, so leave it native. Ceiling: a
+  // PDF opened while Little Zen is the only window misses Nebula's PDF sheet.
+  if (document.documentElement.hasAttribute("zen-little-window")) return;
+
   if (window.Nebula) {
     try {
       window.Nebula.destroy();
@@ -449,9 +454,7 @@
       this._destroyed = false;
       this._pending = new Set();
       this._sliderHandler = this.sync.bind(this);
-
-      // Store original methods without polluting prototype
-      this._origMethods = new WeakMap();
+      this._getters = null;
     }
 
     init() {
@@ -505,61 +508,59 @@
       if (this._patched) return;
 
       this._waitFor(
-        () =>
-          window.gZenThemePicker ||
-          window.browser?.gZenThemePicker ||
-          window.nsZenThemePicker?.prototype,
-        (proto) => {
-          if (!proto?.blendWithWhiteOverlay) return;
-
-          // Save original
-          this._origMethods.set(proto, proto.blendWithWhiteOverlay);
-          this._patchTarget = proto;
-          this._originalDescriptor = Object.getOwnPropertyDescriptor(
-            proto,
-            "blendWithWhiteOverlay",
-          );
+        () => window.gZenThemePicker,
+        (picker) => {
+          const proto = Object.getPrototypeOf(picker);
+          if (!("layerAlpha" in proto) || !("windowAlpha" in proto)) return;
 
           const moduleInstance = this;
-          const original = proto.blendWithWhiteOverlay;
+          const nativeMin = parseFloat(this._originalMin);
+          const max = parseFloat(this.gradientSlider?.max);
+          const native = (name, target) => Reflect.get(proto, name, target);
+          const transparent = () =>
+            !moduleInstance._destroyed && picker.currentOpacity === 0;
+          const alpha = (name) =>
+            function () {
+              return transparent() ? 0 : native(name, this);
+            };
 
-          this._blendWrapper = function (baseColor, opacity) {
-            const raw = moduleInstance.gradientSlider?.value;
-            const val =
-              raw !== undefined && raw !== null && raw !== ""
-                ? Number(raw)
-                : opacity;
-            if (!moduleInstance._destroyed && val === 0) {
-              if (Array.isArray(baseColor)) {
-                return `rgba(${baseColor.slice(0, 3).join(",")},0)`;
-              }
-              if (
-                typeof baseColor === "string" &&
-                baseColor.startsWith("rgb")
-              ) {
-                const channels = baseColor
-                  .match(/^rgba?\(([^)]+)\)$/)?.[1]
-                  .trim()
-                  .split(/[,\s/]+/)
-                  .slice(0, 3);
-                if (channels?.length === 3)
-                  return `rgba(${channels.join(",")},0)`;
-              }
-              return "rgba(0,0,0,0)";
-            }
-            // Call the original method with the correct context
-            return original.call(this, baseColor, opacity);
+          // Zen 1.25 paints every theme color from these getters. At opacity 0
+          // they return 0, so the tint disappears (fully transparent on Mica).
+          this._getters = {
+            layerAlpha: alpha("layerAlpha"),
+            translucentLayerAlpha: alpha("translucentLayerAlpha"),
+            windowAlpha: alpha("windowAlpha"),
           };
-          // Patch the current window's picker, rather than sharing its slider
-          // value with other windows through the native prototype.
-          proto.blendWithWhiteOverlay = this._blendWrapper;
+          // Zen caches the slider's min lazily, so lowering it to 0 could
+          // stretch every workspace's intensity curve. Keep the native range.
+          if (Number.isFinite(nativeMin) && max > nativeMin) {
+            this._getters.layerIntensity = function () {
+              const value =
+                (this.currentOpacity - nativeMin) / (max - nativeMin);
+              return Math.min(1, Math.max(0, value));
+            };
+          }
 
+          // Own getters on this window's picker leave other windows native.
+          for (const [name, get] of Object.entries(this._getters)) {
+            Object.defineProperty(picker, name, { get, configurable: true });
+          }
+          this._patchTarget = picker;
           this._patched = true;
-          Nebula.logger.log(
-            "✅ [GradientSlider] Patched blendWithWhiteOverlay",
-          );
+          this._repaint(picker);
+          Nebula.logger.log("✅ [GradientSlider] Patched theme alpha");
         },
       );
+    }
+
+    // Repaint from the saved theme. updateCurrentWorkspace() would rebuild it
+    // from the picker panel, which is empty until the panel first opens.
+    // Skipped while the picker edits a space, since Zen would load the
+    // active space into the editor and save it over the edited one.
+    _repaint(picker) {
+      if (picker.editingWorkspaceId) return;
+      const space = window.gZenWorkspaces?.getActiveWorkspace?.();
+      if (space) picker.onWorkspaceChange?.(space);
     }
 
     destroy() {
@@ -578,21 +579,15 @@
 
       if (this._patched) {
         const target = this._patchTarget;
-        if (target?.blendWithWhiteOverlay === this._blendWrapper) {
-          if (this._originalDescriptor) {
-            Object.defineProperty(
-              target,
-              "blendWithWhiteOverlay",
-              this._originalDescriptor,
-            );
-          } else {
-            delete target.blendWithWhiteOverlay;
+        for (const [name, get] of Object.entries(this._getters)) {
+          if (Object.getOwnPropertyDescriptor(target, name)?.get === get) {
+            delete target[name];
           }
         }
-        this._origMethods.delete(target);
         this._patchTarget = null;
-        this._blendWrapper = null;
+        this._getters = null;
         this._patched = false;
+        this._repaint(target);
       }
 
       this.root.style.removeProperty("--nebula-gradient-opacity");
@@ -625,6 +620,11 @@
         return;
       }
 
+      // 3.3.44 threw in destroy() on Zen 1.25 and left its overlays behind.
+      for (const stale of document.querySelectorAll(
+        "#Nebula-titlebar-background",
+      ))
+        stale.remove();
       this.overlay = document.createElement("div");
       this.overlay.id = "Nebula-titlebar-background";
       Object.assign(this.overlay.style, {
@@ -633,7 +633,10 @@
       });
       this.browser.appendChild(this.overlay);
 
-      gZenCompactModeManager.addEventListener(this._compactCallback);
+      window.addEventListener(
+        "ZenCompactMode:LayoutUpdate",
+        this._compactCallback,
+      );
 
       if (this.root.getAttribute("zen-compact-mode") === "true") {
         this.startLiveTracking();
@@ -732,7 +735,10 @@
     }
 
     destroy() {
-      gZenCompactModeManager.removeEventListener(this._compactCallback);
+      window.removeEventListener(
+        "ZenCompactMode:LayoutUpdate",
+        this._compactCallback,
+      );
       this.stopLiveTracking();
       this.hideOverlay();
       this.overlay?.remove();
@@ -772,7 +778,10 @@
       });
       this.browser.appendChild(this.overlay);
 
-      gZenCompactModeManager.addEventListener(this._compactCallback);
+      window.addEventListener(
+        "ZenCompactMode:LayoutUpdate",
+        this._compactCallback,
+      );
 
       if (this.root.hasAttribute("nebula-compact-mode")) {
         this.startLiveTracking();
@@ -869,7 +878,10 @@
     }
 
     destroy() {
-      gZenCompactModeManager.removeEventListener(this._compactCallback);
+      window.removeEventListener(
+        "ZenCompactMode:LayoutUpdate",
+        this._compactCallback,
+      );
       this.stopLiveTracking();
       this.hideOverlay();
       this.overlay?.remove();
