@@ -1,11 +1,13 @@
 /* Personal fork preferences migrated from userChrome.css. */
 /* Solid address/command panel. */
-#urlbar[open],
-#urlbar[open] #urlbar-background,
-#urlbar-background {
-  background: var(--zen-colors-tertiary) !important;
-  opacity: 1 !important;
-  backdrop-filter: none !important;
+:where(:root:not([zen-little-window])) {
+  #urlbar[open],
+  #urlbar[open] #urlbar-background,
+  #urlbar-background {
+    background: var(--zen-colors-tertiary) !important;
+    opacity: 1 !important;
+    backdrop-filter: none !important;
+  }
 }
 
 /* Ctrl+F find bar: match Zen tertiary color */

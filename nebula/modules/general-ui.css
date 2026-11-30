@@ -1,7 +1,7 @@
 /* ------------------------- GENERAL ZEN UI ------------------------- */
 
-/* Main UI tint */
-#zen-main-app-wrapper {
+/* Main UI tint (not in Little Zen, which keeps its native look) */
+:where(:root:not([zen-little-window])) #zen-main-app-wrapper {
   background: var(--nebula-ui-tint) !important;
 }
 
