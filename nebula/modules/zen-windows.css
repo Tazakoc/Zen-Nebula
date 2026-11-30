@@ -1,0 +1,65 @@
+/* ----------------- ZEN 1.25 SETTINGS AND ABOUT WINDOWS ----------------- */
+
+/* These are XUL windows without a body, so Sine may not define
+   --var-nebula-* here and the --nebula-* aliases would be invalid. Each use
+   falls back to Nebula's default value. */
+
+@-moz-document url("chrome://browser/content/zen-components/windows/zen-settings-window.xhtml")
+{
+  :root {
+    --zen-settings-card-background: var(
+      --nebula-color,
+      light-dark(rgb(255 255 255 / 25%), rgb(0 0 0 / 35%))
+    ) !important;
+    --zen-settings-win-card-background: var(
+      --nebula-color,
+      light-dark(rgb(255 255 255 / 25%), rgb(0 0 0 / 35%))
+    ) !important;
+    --zen-settings-win-card-border: transparent !important;
+    --zen-settings-hover-background: var(
+      --nebula-color-hover,
+      light-dark(rgb(255 255 255 / 35%), rgb(0 0 0 / 45%))
+    ) !important;
+    --zen-settings-button-background: var(
+      --nebula-color,
+      light-dark(rgb(255 255 255 / 25%), rgb(0 0 0 / 35%))
+    ) !important;
+    --zen-settings-button-background-hover: var(
+      --nebula-color-hover,
+      light-dark(rgb(255 255 255 / 35%), rgb(0 0 0 / 45%))
+    ) !important;
+
+    /* Mica only: let more of the desktop through, like Nebula's sidebar.
+       Zen also reads the sidebar token in an always-on inset shadow. */
+    @media (-moz-windows-mica) {
+      --zen-settings-sidebar-translucent-background: var(
+        --nebula-color-min,
+        light-dark(rgb(255 255 255 / 10%), rgb(0 0 0 / 20%))
+      ) !important;
+      --zen-settings-main-mica-background: var(
+        --nebula-ui-tint,
+        light-dark(rgb(255 255 255 / 20%), rgb(0 0 0 / 20%))
+      ) !important;
+    }
+  }
+
+  .zen-settings-card {
+    border-radius: var(--nebula-border-radius, 13px) !important;
+  }
+}
+
+@-moz-document url("chrome://browser/content/zen-components/windows/zen-about.xhtml")
+{
+  /* About paints an opaque window, where Nebula's white light-mode glass
+     disappears, so light mode keeps Zen's buttons. */
+  :root {
+    --zen-about-button-background: light-dark(
+      rgb(0 0 0 / 6%),
+      var(--nebula-color, rgb(0 0 0 / 35%))
+    ) !important;
+    --zen-about-button-background-hover: light-dark(
+      rgb(0 0 0 / 10%),
+      var(--nebula-color-hover, rgb(0 0 0 / 45%))
+    ) !important;
+  }
+}

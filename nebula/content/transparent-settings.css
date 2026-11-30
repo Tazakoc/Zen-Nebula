@@ -1,6 +1,5 @@
 :root {
   --zen-colors-tertiary: transparent !important;
-  --zen-settings-secondary-background: transparent !important;
 }
 
 groupbox:not(#sineInstallationGroup:popover-open) {
