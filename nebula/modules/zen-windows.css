@@ -46,6 +46,14 @@
   .zen-settings-card {
     border-radius: var(--nebula-border-radius, 13px) !important;
   }
+
+  /* Zen pins the buttons to the corner at native caption size, so Nebula's
+     small macOS-style dot sat on the window's top edge. */
+  @media (-moz-pref("nebula-macos-style-buttons")) and (-moz-platform: windows) {
+    #zen-settings-header > .titlebar-buttonbox-container {
+      inset-block-start: 12px !important;
+    }
+  }
 }
 
 @-moz-document url("chrome://browser/content/zen-components/windows/zen-about.xhtml")
