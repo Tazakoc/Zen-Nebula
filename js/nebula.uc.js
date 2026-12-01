@@ -1756,6 +1756,57 @@
     }
   }
 
+  // Zen 1.25's settings window paints no workspace theme, so on Mica it looked
+  // lighter than the browser. The browser window Zen opens it from (the most
+  // recent one) mirrors its theme there; zen-windows.css paints it.
+  class NebulaSettingsBackgroundModule {
+    static PROPERTY = "--nebula-workspace-background";
+    static SETTINGS_TYPE = "Zen:Settings";
+
+    init() {
+      this.source = document.getElementById("zen-browser-background");
+      if (!this.source || this._observer) return;
+      this.sync = this.sync.bind(this);
+      this._observer = new MutationObserver(this.sync);
+      this._observer.observe(this.source, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+      window.addEventListener("activate", this.sync);
+      Services.obs.addObserver(this, "domwindowopened");
+      this.sync();
+    }
+
+    observe(subject) {
+      subject.addEventListener("load", () => this.sync(), { once: true });
+    }
+
+    sync() {
+      if (!this._observer) return;
+      if (Services.wm.getMostRecentWindow("navigator:browser") !== window)
+        return;
+      const settings = Services.wm.getMostRecentWindow(
+        NebulaSettingsBackgroundModule.SETTINGS_TYPE,
+      );
+      const value = this.source.style.getPropertyValue(
+        "--zen-main-browser-background",
+      );
+      const style = settings?.document?.documentElement?.style;
+      if (!style) return;
+      if (value)
+        style.setProperty(NebulaSettingsBackgroundModule.PROPERTY, value);
+      else style.removeProperty(NebulaSettingsBackgroundModule.PROPERTY);
+    }
+
+    destroy() {
+      if (!this._observer) return;
+      this._observer.disconnect();
+      this._observer = null;
+      window.removeEventListener("activate", this.sync);
+      Services.obs.removeObserver(this, "domwindowopened");
+    }
+  }
+
   // Register Nebula Modules
   Nebula.register(NebulaPolyfillModule);
   Nebula.register(NebulaGradientSliderModule);
@@ -1767,6 +1818,7 @@
   Nebula.register(NebulaPinnedLayoutModule);
   Nebula.register(NebulaPDFStylesModule);
   Nebula.register(NebulaGlobalCtrlTabModule);
+  Nebula.register(NebulaSettingsBackgroundModule);
 
   // Start the core
   Nebula.init();
