@@ -6,7 +6,7 @@
 @property --nebula-topbar-reveal {
   syntax: "<length>";
   inherits: true;
-  initial-value: 0px;
+  initial-value: 0;
 }
 
 /* In single-toolbar mode, reveal window controls without resizing the page.
@@ -40,17 +40,20 @@
        edge doesn't flicker the bar. */
     #zen-appcontent-wrapper {
       position: relative;
+
       --nebula-topbar-reveal: 0px;
+
       transition: --nebula-topbar-reveal 160ms ease-out 100ms;
 
       &:has(
-          > #zen-appcontent-navbar-wrapper[should-hide="true"]:is(
-              [zen-has-hover="true"],
-              [has-popup-menu],
-              [zen-compact-mode-active]
-            )
-        ) {
+        > #zen-appcontent-navbar-wrapper[should-hide="true"]:is(
+            [zen-has-hover="true"],
+            [has-popup-menu],
+            [zen-compact-mode-active]
+          )
+      ) {
         --nebula-topbar-reveal: var(--nebula-topbar-height);
+
         transition-delay: 0s;
       }
 
@@ -86,7 +89,7 @@
        the page's clip edge. */
     #zen-appcontent-navbar-wrapper[should-hide="true"] {
       position: absolute !important;
-      inset: auto 0 auto !important;
+      inset: auto 0 !important;
       z-index: 5 !important;
       height: var(--nebula-topbar-height) !important;
       min-height: var(--nebula-topbar-height) !important;
