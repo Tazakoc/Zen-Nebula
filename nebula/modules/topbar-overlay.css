@@ -23,18 +23,6 @@
        different value. */
     --nebula-topbar-height: var(--zen-toolbar-height, 34px);
 
-    /* The page's clipped-away top shows Zen's main window background, which
-       is opaque. Give it the same glass as the sidebar (sidebar.css styles
-       .zen-toolbar-background the same way) so the bar is see-through like
-       the sidebar. With no-gaps, the bar is the only place it shows. */
-    #zen-browser-background::before,
-    #zen-browser-background::after {
-      background-color: light-dark(
-        rgb(255 255 255 / 40%),
-        rgb(0 0 0 / 40%)
-      ) !important;
-    }
-
     /* Holds and animates the reveal for both the strip and the page, which
        are both inside it. Closing waits 100ms so passing the pointer over the
        edge doesn't flicker the bar. */

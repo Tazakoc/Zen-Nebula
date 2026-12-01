@@ -65,14 +65,11 @@ html[nebula-collapsed-toolbar] {
 
 /* --- Titlebar theming --- */
 
-/* Disable outline */
+/* Disable outline. Zen 1.25 makes the theme translucent itself, so the
+   workspace colour is left as Zen paints it. */
 .zen-toolbar-background::before,
 .zen-toolbar-background::after {
   outline: none !important;
-  background-color: light-dark(
-    rgb(255 255 255 / 40%),
-    rgb(0 0 0 / 40%)
-  ) !important;
 }
 
 /* Titlebar styling */
