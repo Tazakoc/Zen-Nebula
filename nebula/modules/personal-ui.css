@@ -1,5 +1,6 @@
 /* Personal fork preferences migrated from userChrome.css. */
-/* Solid address/command panel. */
+/* Solid address/command panel. Open, it floats above the page, so it takes
+   the solid theme colour (general-ui.css). */
 :where(:root:not([zen-little-window])) {
   #urlbar[open],
   #urlbar[open] #urlbar-background,
@@ -8,9 +9,15 @@
     opacity: 1 !important;
     backdrop-filter: none !important;
   }
+
+  #urlbar[open],
+  #urlbar[open] #urlbar-background {
+    background: var(--nebula-theme-solid) !important;
+    background-attachment: fixed !important;
+  }
 }
 
-/* Ctrl+F find bar: match Zen tertiary color */
+/* Ctrl+F find bar: solid theme colour, like everything above the page */
 
 :root #zen-tabbox-wrapper .browserContainer > findbar {
   position: absolute !important;
@@ -23,7 +30,8 @@
   transform: translateX(-50%) !important;
   padding: 8px 10px !important;
   margin: 0 !important;
-  background: var(--zen-colors-tertiary) !important;
+  background: var(--nebula-theme-solid) !important;
+  background-attachment: fixed !important;
   backdrop-filter: none !important;
   border: 1px solid rgb(255 255 255 / 15%) !important;
   border-radius: 12px !important;
@@ -57,7 +65,8 @@
 :root #zen-tabbox-wrapper .browserContainer > findbar .findbar-textbox {
   flex: 1 1 auto !important;
   min-width: min(200px, 100%) !important;
-  background: var(--zen-colors-tertiary) !important;
+  background: var(--nebula-theme-solid) !important;
+  background-attachment: fixed !important;
   color: inherit !important;
   border: 1px solid rgb(255 255 255 / 12%) !important;
   border-radius: 8px !important;
@@ -70,7 +79,8 @@
   width: 24px !important;
   height: 24px !important;
   padding: 3px !important;
-  background: var(--zen-colors-tertiary) !important;
+  background: var(--nebula-theme-solid) !important;
+  background-attachment: fixed !important;
   border-radius: 7px !important;
 }
 

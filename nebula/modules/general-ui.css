@@ -23,6 +23,55 @@ browser[transparent="true"] {
   --zen-squircle-value: 1 !important;
 }
 
+/* Surfaces above the page (floating sidebar, find bar, open search, Ctrl+Tab,
+   status bar) use one solid theme colour and no glass: the sidebar colour Zen
+   paints, mirrored by nebula.uc.js, under Nebula's UI tint. Fixed so a
+   gradient lines up with the window, except where a transform (the find bar)
+   makes it follow the element. The helpers are Zen's
+   (.zen-browser-generic-background), which multi-colour gradients reference;
+   the settings window uses them too. */
+:root {
+  --zen-gradient-width: 100vw;
+  --zen-gradient-height: 100vh;
+  --zen-gradient-tilt: 1;
+  --zen-gradient-phi: atan2(
+    var(--zen-gradient-height),
+    var(--zen-gradient-width)
+  );
+  --zen-gradient-tan: tan(var(--zen-gradient-phi));
+  --zen-gradient-dx: min(
+    var(--zen-gradient-width),
+    var(--zen-gradient-width) /
+      (var(--zen-gradient-tan) * var(--zen-gradient-tilt))
+  );
+  --zen-gradient-dy: min(
+    var(--zen-gradient-height),
+    var(--zen-gradient-height) * var(--zen-gradient-tan) *
+      var(--zen-gradient-tilt)
+  );
+  --zen-gradient-slope: atan2(var(--zen-gradient-dy), var(--zen-gradient-dx));
+  --zen-gradient-base-angle: calc(90deg + var(--zen-gradient-slope));
+  --zen-gradient-sin: sin(var(--zen-gradient-slope));
+  --zen-gradient-cos: cos(var(--zen-gradient-slope));
+  --zen-gradient-x0: calc(
+    (var(--zen-gradient-width) - var(--zen-gradient-dx)) / 2
+  );
+  --zen-gradient-y0: calc(
+    (var(--zen-gradient-height) - var(--zen-gradient-dy)) / 2
+  );
+  --zen-gradient-base-start: calc(
+    var(--zen-gradient-x0) * var(--zen-gradient-cos) + var(--zen-gradient-y0) *
+      var(--zen-gradient-sin)
+  );
+  --zen-gradient-base-span: calc(
+    var(--zen-gradient-dx) * var(--zen-gradient-cos) + var(--zen-gradient-dy) *
+      var(--zen-gradient-sin)
+  );
+  --nebula-theme-solid:
+    linear-gradient(var(--nebula-ui-tint), var(--nebula-ui-tint)),
+    var(--nebula-theme-background, var(--zen-colors-tertiary));
+}
+
 :root[nebula-zen-gradient-contrast-zero] {
   --zen-main-browser-background: transparent !important;
 }
@@ -158,8 +207,9 @@ browser {
   padding: 4px 12px !important;
   font-size: 12.5px !important;
   border: 1px solid var(--nebula-color) !important;
-  background: var(--nebula-color-glass) !important;
-  backdrop-filter: blur(8px) saturate(140%) !important;
+  background: var(--nebula-theme-solid) !important;
+  background-attachment: fixed !important;
+  backdrop-filter: none !important;
   box-shadow: 0 4px 14px var(--nebula-color-shadow) !important;
 }
 
@@ -203,6 +253,11 @@ browser {
   backdrop-filter: none !important;
   scale: none !important;
   font-weight: normal !important;
+}
+
+#ctrlTab-panel::part(content) {
+  background: var(--nebula-theme-solid) !important;
+  background-attachment: fixed !important;
 }
 
 #ctrlTab-previews {

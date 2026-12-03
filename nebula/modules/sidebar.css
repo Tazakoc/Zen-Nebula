@@ -94,11 +94,23 @@ html[nebula-compact-mode] #titlebar > .zen-browser-generic-background {
 }
 
 /* Paint the floating sidebar itself. The separate negative-z overlay can fall
-   behind web content when Zen reveals the sidebar with the keyboard. */
+   behind web content when Zen reveals the sidebar with the keyboard. It sits
+   above the page, so it takes the solid theme colour and no glass; Zen's
+   own layers inside it are cleared so they don't cover the tint. */
 @media (-moz-pref("zen.view.compact.hide-tabbar")) {
   :root[zen-compact-mode="true"] #navigator-toolbox #titlebar {
-    background: var(--zen-colors-tertiary) !important;
+    background: var(--nebula-theme-solid) !important;
+    background-attachment: fixed !important;
     border-radius: 13px !important;
+
+    & > .zen-toolbar-background {
+      backdrop-filter: none !important;
+
+      &::before,
+      &::after {
+        background: transparent !important;
+      }
+    }
   }
 }
 
