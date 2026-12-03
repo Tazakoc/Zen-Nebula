@@ -1807,6 +1807,43 @@
     }
   }
 
+  // Zen paints the sidebar's solid theme colour only on #zen-toolbar-background.
+  // Mirror it to the root so the surfaces above the page (general-ui.css)
+  // can use the same colour.
+  class NebulaThemeBackgroundModule {
+    static PROPERTY = "--nebula-theme-background";
+
+    init() {
+      this.source = document.getElementById("zen-toolbar-background");
+      if (!this.source || this._observer) return;
+      this.sync = this.sync.bind(this);
+      this._observer = new MutationObserver(this.sync);
+      this._observer.observe(this.source, {
+        attributes: true,
+        attributeFilter: ["style"],
+      });
+      this.sync();
+    }
+
+    sync() {
+      const value = this.source.style.getPropertyValue(
+        "--zen-main-browser-background-toolbar",
+      );
+      const style = document.documentElement.style;
+      if (value) style.setProperty(NebulaThemeBackgroundModule.PROPERTY, value);
+      else style.removeProperty(NebulaThemeBackgroundModule.PROPERTY);
+    }
+
+    destroy() {
+      if (!this._observer) return;
+      this._observer.disconnect();
+      this._observer = null;
+      document.documentElement.style.removeProperty(
+        NebulaThemeBackgroundModule.PROPERTY,
+      );
+    }
+  }
+
   // Register Nebula Modules
   Nebula.register(NebulaPolyfillModule);
   Nebula.register(NebulaGradientSliderModule);
@@ -1819,6 +1856,7 @@
   Nebula.register(NebulaPDFStylesModule);
   Nebula.register(NebulaGlobalCtrlTabModule);
   Nebula.register(NebulaSettingsBackgroundModule);
+  Nebula.register(NebulaThemeBackgroundModule);
 
   // Start the core
   Nebula.init();
