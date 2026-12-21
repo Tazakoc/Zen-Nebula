@@ -16,12 +16,18 @@
     .tab-background::after {
       content: "" !important;
       position: absolute !important;
-      left: 0 !important;
-      top: 0 !important;
       width: 100% !important;
       height: 100% !important;
       display: block !important;
       z-index: -1 !important;
+
+      /* Zen 1.27 bleeds this glow 40px past the tile and masks out its
+         middle; inside Nebula's tile-sized box that left the glow in one
+         corner with a dark notch. */
+      inset: 0 !important;
+      padding: 0 !important;
+      mask: none !important;
+      border-radius: inherit !important;
     }
   }
 }
