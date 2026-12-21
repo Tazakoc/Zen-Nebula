@@ -45,6 +45,14 @@
     scale: 1.01 !important;
   }
 
+  /* Zen 1.27 puts an opaque black box under the acrylic urlbar for it to
+     blur. Nebula's window is see-through, so the box showed as a solid black
+     bar (and a stray black rectangle over the sidebar). Nebula blurs the
+     open urlbar itself. */
+  #zen-urlbar-underlay {
+    display: none !important;
+  }
+
   #urlbar[open] {
     box-shadow: 0 20px 40px var(--nebula-color-shadow);
     border-radius: 15px !important;
