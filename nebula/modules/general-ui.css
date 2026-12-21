@@ -184,6 +184,12 @@ browser {
     filter: brightness(0.5);
   }
 
+  /* Zen 1.26 added a grip pill to the splitter; Nebula lights the whole
+     splitter on hover, so the pill was a second, dimmed indicator. */
+  .zen-split-view-splitter::before {
+    display: none !important;
+  }
+
   .zen-split-view-splitter[orient="vertical"] {
     width: 5px !important;
     margin-left: -3px !important;
@@ -193,6 +199,14 @@ browser {
     height: 5px !important;
     margin-top: 3px !important;
   }
+}
+
+/* Zen 1.26's split-view pane toolbar: Nebula glass instead of the page's
+   colour, which Zen writes as an inline style. The developer toolbar keeps
+   Zen's striped look, since it marks a localhost page. */
+.zen-browser-toolbar:not([developer]) {
+  background-color: var(--nebula-color) !important;
+  backdrop-filter: var(--nebula-glass);
 }
 
 /* ------------------- FLOATING STATUSBAR ------------------- */
